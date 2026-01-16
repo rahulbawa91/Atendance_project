@@ -1,0 +1,93 @@
+{% extends 'attendance/base.html' %}
+
+{% block title %}Mark Attendance - Attendance System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-check-square"></i> Mark Attendance</h2>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label">Date *</label>
+                    {{ form.date }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Department (Optional)</label>
+                    {{ form.department }}
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Roll Number</th>
+                            <th>Student Name</th>
+                            <th>Department</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student.roll_number }}</td>
+                            <td>{{ student.full_name }}</td>
+                            <td><span class="badge bg-info">{{ student.department.name }}</span></td>
+                            <td>
+                                <select name="status_{{ student.id }}" class="form-select form-select-sm">
+                                    <option value="">-- Select --</option>
+                                    <option value="P" {% if student.attendance_status == 'P' %}selected{% endif %}>Present</option>
+                                    <option value="A" {% if student.attendance_status == 'A' %}selected{% endif %}>Absent</option>
+                                    <option value="L" {% if student.attendance_status == 'L' %}selected{% endif %}>Late</option>
+                                    <option value="E" {% if student.attendance_status == 'E' %}selected{% endif %}>Excused</option>
+                                </select>
+                                
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No students found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Attendance
+                </button>
+                <button type="button" class="btn btn-success" onclick="markAllPresent()">
+                    <i class="fas fa-check-double"></i> Mark All Present
+                </button>
+                <button type="button" class="btn btn-danger" onclick="markAllAbsent()">
+                    <i class="fas fa-times-circle"></i> Mark All Absent
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function markAllPresent() {
+    document.querySelectorAll('select[name^="status_"]').forEach(select => {
+        select.value = 'P';
+    });
+}
+
+function markAllAbsent() {
+    document.querySelectorAll('select[name^="status_"]').forEach(select => {
+        select.value = 'A';
+    });
+}
+</script>
+{% endblock %}

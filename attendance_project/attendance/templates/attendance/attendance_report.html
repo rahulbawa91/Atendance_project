@@ -1,0 +1,128 @@
+{% extends 'attendance/base.html' %}
+
+{% block title %}Attendance Report - Attendance System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2><i class="fas fa-chart-bar"></i> Attendance Report</h2>
+    </div>
+    <div class="col-md-6 text-end">
+        {% if records %}
+        <a href="{% url 'export_attendance' %}?start_date={{ form.start_date.value }}&end_date={{ form.end_date.value }}" class="btn btn-success">
+            <i class="fas fa-file-csv"></i> Export to CSV
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Start Date *</label>
+                    {{ form.start_date }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">End Date *</label>
+                    {{ form.end_date }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Department</label>
+                    {{ form.department }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Student</label>
+                    {{ form.student }}
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Generate Report
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if records %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card text-center border-primary">
+            <div class="card-body">
+                <h6 class="text-muted">Total Records</h6>
+                <h3 class="text-primary">{{ total_records }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-success">
+            <div class="card-body">
+                <h6 class="text-muted">Present</h6>
+                <h3 class="text-success">{{ present_count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-danger">
+            <div class="card-body">
+                <h6 class="text-muted">Absent</h6>
+                <h3 class="text-danger">{{ absent_count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-warning">
+            <div class="card-body">
+                <h6 class="text-muted">Late</h6>
+                <h3 class="text-warning">{{ late_count }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Roll Number</th>
+                        <th>Student Name</th>
+                        <th>Department</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Marked By</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.student.roll_number }}</td>
+                        <td>{{ record.student.full_name }}</td>
+                        <td><span class="badge bg-info">{{ record.student.department.name }}</span></td>
+                        <td>{{ record.date|date:"Y-m-d" }}</td>
+                        <td>
+                            {% if record.status == 'P' %}
+                                <span class="badge bg-success">Present</span>
+                            {% elif record.status == 'A' %}
+                                <span class="badge bg-danger">Absent</span>
+                            {% elif record.status == 'L' %}
+                                <span class="badge bg-warning">Late</span>
+                            {% else %}
+                                <span class="badge bg-info">Excused</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ record.marked_by }}</td>
+                        <td>{{ record.remarks|default:"-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
